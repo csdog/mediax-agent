@@ -2,66 +2,72 @@
 
 MediaX 的 Agent 面仓库（GitHub：`csdog/mediax-agent`）。本目录即仓库根；本地可放在外层容器 `mediax/mediax-agent/`，与桌面仓 `mediax-desktop/`（`csdog/mediax`）并列、**独立 git**。
 
-给 Cursor / Claude 等用的 **CLI + Skill**（MCP 以后做薄封装）。已接通桌面账号、发布、排期、日历与任务处理，客户端契约由桌面 OpenAPI 生成。
+此仓提供独立 Go CLI、薄 Skill 和嵌入 Desktop 的 TypeScript MCP 库。桌面 OpenAPI 是控制面契约。
 
 ## 命令
 
-完整本地开发 / 生成客户端 / 构建见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。用 **Bun**（不要默认改成 npm/pnpm/vite）。TypeScript 与桌面对齐为 **7.0.2**。
+完整流程见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。使用 mise 管理 Go 和 Bun，TypeScript 与桌面对齐为 **7.0.2**。
 
 ```sh
-bun install
-bun run doctor
-bun run mediax-cli doctor --json
-bun run generate:api
-bun test
-bun run build
+mise install
+mise exec -- bun install
+mise run format:go
+mise run test:go
+mise run build:cli
+mise exec -- bun run doctor --json
+mise exec -- bun run generate:api
+mise exec -- bun test
 ```
 
-`doctor` 在无 `control.json` / 连不上 `/health` 时 exit `1` 是预期（桌面未开或未进 Eventually）。不要实现或假装已实现桌面尚未提供的业务 API。
+`doctor` 在缺少 MCP 配置或MCP 握手失败 时返回 1。Husky 检查 Go 暂存文件的格式。
 
 ## 代码位置
 
-- `src/cli.ts`：citty 入口；子命令注册处。
-- `src/commands/`：子命令（`doctor`、`skill`…）。
-- `src/lib/config.ts`：`~/.mediax/agent/control.json` 与环境变量解析；**只允许 loopback**。
-- `src/lib/desktop.ts`：经生成客户端探测 `healthGet`。
-- `src/lib/skill.ts`：Skill 路径解析与同步。
-- `src/lib/api/`：OpenAPI 客户端。`desktopFetcher.ts` 手写；`desktopSchemas.ts` / `desktopComponents.ts` 由 `bun run generate:api` 生成，**不要手写第二套 HTTP 类型**。
-- `openapi-codegen.config.ts`：与 angryecho-web 同款 `@openapi-codegen` 流水线；默认读 `openapi/control.openapi.json`，可用 `MEDIAX_OPENAPI_URL` 拉桌面 `/doc`。
-- `skills/mediax/`：**Agent Skill 源文件**（`SKILL.md` + `references/`）；改 CLI 行为时同步改 Skill，并视需要 bump Skill frontmatter `version`。
-- `skills/mx/`：短名入口 Skill（与 AngryEcho 的 `ae` 同模式）；安装/同步时一并维护。
+- `cli/` 包含 Go CLI、测试和 `go.mod`。命令入口在 `cli/main.go`，MCP 传输在 `cli/mcp.go`，参数解析在 `cli/tool.go`。
+- `src/mcp/` 提供嵌入 Desktop 的 MCP handler。`src/lib/api/desktopSchemas.ts` 从 Desktop OpenAPI 生成。
+- `skills/mediax/` 和 `skills/mx/` 是完整与短名 Skill。CLI 行为变化时同步更新对应文档。
 
 ## 与桌面的边界
 
 | 侧   | 仓库                 | 职责                                                             |
 | ---- | -------------------- | ---------------------------------------------------------------- |
-| 桌面 | `csdog/mediax`       | Electron；主进程 **Hono + OpenAPI**，写 `control.json`，业务真源 |
-| 本仓 | `csdog/mediax-agent` | CLI / Skill /（后）MCP；只做客户端                               |
+| 桌面 | `csdog/mediax`       | Electron；主进程 **Hono + OpenAPI**，写 `mcp.json` 与 `control.json`，业务真源 |
+| 本仓 | `csdog/mediax-agent` | Go CLI、Skill、嵌入式 MCP 库                               |
 
 - 连接：`127.0.0.1` + 本地 token；**不要**云中转、不要监听非 loopback。
-- 配置优先级：`MEDIAX_CONTROL_URL` + `MEDIAX_CONTROL_TOKEN` > `MEDIAX_CONTROL_CONFIG` / `~/.mediax/agent/control.json`。
+- 配置优先级：`MEDIAX_MCP_URL` + `MEDIAX_MCP_TOKEN` > `MEDIAX_MCP_CONFIG` / `~/.mediax/agent/mcp.json`。
 - 显示名 MediaX；CLI 命令 `mediax-cli` / `mxc`；Skill 名 `mediax` / `mx`。
 
 ## Skill
 
 - 唯一源：`skills/mediax/`；短名：`skills/mx/`。
-- 同步到本机：`mediax-cli skill sync`（刷新 `~/.mediax/agent/skills/{mediax,mx}`，并软链 `~/.agents/skills/{mediax,mx}`；`--dir` 可额外链接其它 Agent 路径及其 sibling）。
+- 本机 Skill 由安装脚本同步，使用 `--skill-only` 可单独更新 Skill。
 - Skill 文案必须可执行（真实子命令与 flag）；未实现的能力写明「未实现」，禁止编造命令。
 - 有意义的 CLI/契约变更时：更新 `SKILL.md` / `references/`，必要时抬 Skill `version`。
 
 ## 版本与发版
 
-日常功能开发、修复、提交、推送和 PR 合并都不升版本号、不打 tag、不创建 Release。只有用户明确要求正式发版时，才统一更新 `package.json` / Skill 版本，默认经发版 PR 合并后，为同一提交打推送同号 `v*` 标签并验证 Release 和全部构建产物。不要为重试构建反复升版本号。
+日常功能开发、修复、提交、推送和 PR 合并都不升版本号、不打 tag、不创建 Release。只有用户明确要求正式发版时，才统一更新 `package.json`、`cli/version.txt` 和 Skill 版本（含 `skills/mediax/SKILL.md` frontmatter 与 `skills/install.md` 中的 `--ref` 示例），默认经发版 PR 合并进 `main` 后，在 **`main` 上、版本号已对齐的提交** 打并推送同号 `v*` 标签，并验证 Release 与全部构建产物。与桌面 **`csdog/mediax`** 同轮发版时版本号可对齐（如均为 `0.4.0`），但 **本仓 tag 与 Release 独立**，须在本仓库远程操作。不要为重试构建反复升版本号。
 
 完整构建与发版步骤见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。未经用户明确要求，不提交、不推送、不正式发版。
+
+### 标签（tag）
+
+- 本仓库 GitHub 为 **`csdog/mediax-agent`**，与 `mediax-desktop/`（`csdog/mediax`）**独立 git**。打 tag 或 push 前必须 **`git -C <本仓绝对路径>`** 并核对 **`git remote get-url --push origin`**。
+- 标签 **`vX.Y.Z`** 与 `package.json` 的 `version` 一致；推送 `v*` 触发 `.github/workflows/release.yml`。推送 tag 后须确认 Actions 与 Release 成功再报告完成。
+- 标签错误或推错仓：仅在用户确认后删除对应 Release 与远程 tag，再在 `main` 上正确提交重打同号 tag；不为重试 CI 改版本号。
+
+### 分支清理
+
+- PR 合并进 `main` 后，已合并的 **`feat/*` / `fix/*` 一般可删**（合并时勾选 **Delete branch**；否则 `git fetch -p` 后本地 `git branch -d`，远程 `git push origin --delete <branch>`）。
+- 用户要求清理，或合并 / 发版收尾时，仅清理**已合并**分支；勿删未合并分支或 `main`。
 
 ## 约束
 
 - 输出：人类可读默认；机器用 `--json`（字段含 `ok` / `action` / `version` / `data`）。更新提醒只写 **stderr**，不要污染 stdout JSON。
 - 日志与 JSON **不要**打印完整 token。
-- 更新检查：`src/lib/update.ts`；缓存 `~/.mediax/agent/update.json`；默认源为 GitHub Releases；可用 `MEDIAX_NO_UPDATE_CHECK` / `MEDIAX_UPDATE_URL`。
-- 本机安装布局：`~/.mediax/agent/{bin,skills,backups,control.json}`；Agent/PATH 用软链，见 [install.md](skills/install.md)。
+- 更新检查：`cli/update.go`；缓存 `~/.mediax/agent/update.json`；默认源为 GitHub Releases；可用 `MEDIAX_NO_UPDATE_CHECK` / `MEDIAX_UPDATE_URL`。
+- 本机安装布局：`~/.mediax/agent/{bin,skills,backups,mcp.json}`；Agent/PATH 用软链，见 [install.md](skills/install.md)。
 - 不把本仓改成与 `csdog/mediax` 的 monorepo。
 - 不在本仓实现桌面主进程 HTTP；契约变更以桌面 OpenAPI 为准，本仓只跑 `generate:api` 消费生成客户端。
-- 连接配置由 `desktopFetcher.ts` 每次请求时通过 `config.ts` 解析；不要用 `FetcherExtraProps` 向生成客户端传 `baseUrl` / token，也不要增加生成后修补脚本。改契约后运行 `generate:api`。
-- MCP 若添加：必须调用与 CLI 相同的库/命令路径，禁止第二套协议语义。
+- CLI 缓存 MCP `tools/list`，每次运行时按上次请求时间判断是否启动后台刷新，通过 `tools/call` 执行业务命令。刷新间隔与超时见 `cli.json`。认证只用于 HTTP loopback MCP 地址。

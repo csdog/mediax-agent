@@ -1,0 +1,19 @@
+[tools]
+bun = "1.3.2"
+go = "1.26.8"
+
+[tasks."format:go"]
+description = "Format Go CLI sources"
+run = "gofmt -w cli"
+
+[tasks."format:go:check"]
+description = "Check Go CLI formatting"
+run = 'files=$(gofmt -l cli) || exit 1; if [ -n "$files" ]; then printf "%s\n" "$files"; exit 1; fi'
+
+[tasks."test:go"]
+description = "Test the Go CLI"
+run = "go -C cli test ./..."
+
+[tasks."build:cli"]
+description = "Build the CLI and copy its Skills to dist"
+run = "bash scripts/build-cli.sh"

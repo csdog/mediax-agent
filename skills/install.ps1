@@ -302,6 +302,18 @@ try {
         }
 
         & $installed --version
+        # Desktop may not be running yet, and older releases have no cache command.
+        $previousMediaxHome = $env:MEDIAX_HOME
+        try {
+            $env:MEDIAX_HOME = $MediaxRoot
+            & $installed --prime-mcp-tools *> $null
+        }
+        catch {
+            # Tool discovery is best-effort during installation.
+        }
+        finally {
+            $env:MEDIAX_HOME = $previousMediaxHome
+        }
     }
     else {
         Write-Output 'Skill-only install finished (CLI skipped).'

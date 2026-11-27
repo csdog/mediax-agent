@@ -31,6 +31,304 @@
           "ok"
         ]
       },
+      "PlatformCapabilities": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/PlatformId"
+          },
+          "login": {
+            "type": "object",
+            "properties": {
+              "refresh": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "refresh"
+            ]
+          },
+          "publish": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformPublishCapability"
+            }
+          },
+          "publishStatus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentKind"
+            }
+          },
+          "creatorData": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatorDataset"
+            }
+          }
+        },
+        "required": [
+          "platform",
+          "login",
+          "publish",
+          "publishStatus",
+          "creatorData"
+        ]
+      },
+      "PlatformId": {
+        "type": "string",
+        "enum": [
+          "douyin",
+          "kuaishou",
+          "channels",
+          "xiaohongshu",
+          "bilibili",
+          "baijiahao",
+          "toutiao",
+          "weibo",
+          "zhihu",
+          "qq",
+          "sohu",
+          "yidian",
+          "dayu",
+          "netease",
+          "iqiyi",
+          "weishi",
+          "wechat",
+          "sohuvideo",
+          "pipixia",
+          "tencentvideo",
+          "duoduo",
+          "meipai",
+          "acfun",
+          "kuaichuan",
+          "xueqiu",
+          "fengwang",
+          "dewu",
+          "jd",
+          "douban",
+          "csdn",
+          "jianshu",
+          "chejia",
+          "xhsmerchant",
+          "yiche",
+          "dongche",
+          "ximalaya",
+          "xiaoyuzhou",
+          "guanghe",
+          "xhsdm",
+          "tiktok",
+          "youtube",
+          "facebook",
+          "instagram",
+          "reddit",
+          "threads",
+          "twitter",
+          "linkedin",
+          "pinterest",
+          "alipay",
+          "hupu",
+          "zsxq",
+          "music163",
+          "qqmusic",
+          "qingting",
+          "lizhi",
+          "googlebusiness"
+        ]
+      },
+      "PlatformPublishCapability": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContentKind"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishOption"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "options"
+        ]
+      },
+      "ContentKind": {
+        "type": "string",
+        "enum": [
+          "article",
+          "image",
+          "video",
+          "audio"
+        ]
+      },
+      "PublishOption": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/PublishOptionInputType"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ]
+                }
+              },
+              "maxLength": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "requiredWhen": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "equals": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "equals"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "input"
+        ]
+      },
+      "PublishOptionInputType": {
+        "type": "string",
+        "enum": [
+          "select",
+          "text"
+        ]
+      },
+      "CreatorDataset": {
+        "type": "string",
+        "enum": [
+          "audience",
+          "works"
+        ]
+      },
+      "ControlError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PublishTargetStatus": {
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/PlatformId"
+          },
+          "localStatus": {
+            "$ref": "#/components/schemas/TargetStatus"
+          },
+          "platformVerification": {
+            "$ref": "#/components/schemas/PlatformVerification"
+          },
+          "managementUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "targetId",
+          "platform",
+          "localStatus",
+          "platformVerification",
+          "managementUrl"
+        ]
+      },
+      "TargetStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "pending",
+          "running",
+          "awaiting_user",
+          "submitted",
+          "verified",
+          "failed",
+          "unknown"
+        ]
+      },
+      "PlatformVerification": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PlatformVerificationState"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "PlatformVerificationState": {
+        "type": "string",
+        "enum": [
+          "verified",
+          "in_review",
+          "unconfirmed",
+          "unsupported"
+        ]
+      },
       "Account": {
         "type": "object",
         "properties": {
@@ -128,7 +426,7 @@
               "type": "string",
               "enum": [
                 "article",
-                "moment",
+                "image",
                 "video",
                 "audio"
               ]
@@ -176,27 +474,185 @@
           "page"
         ]
       },
-      "ControlError": {
+      "CreatorAudience": {
         "type": "object",
         "properties": {
-          "error": {
+          "accountId": {
+            "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/CreatorDataPlatform"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "graphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatorGraph"
+            }
+          }
+        },
+        "required": [
+          "accountId",
+          "platform",
+          "fetchedAt",
+          "graphs"
+        ]
+      },
+      "CreatorDataPlatform": {
+        "type": "string",
+        "enum": [
+          "bilibili",
+          "zhihu",
+          "kuaishou",
+          "douyin"
+        ]
+      },
+      "CreatorGraph": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CreatorGraphType"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatorGraphColumn"
+            }
+          },
+          "datas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "headers",
+          "datas"
+        ]
+      },
+      "CreatorGraphType": {
+        "type": "string",
+        "enum": [
+          "CompareCard",
+          "Line",
+          "Bar"
+        ]
+      },
+      "CreatorGraphColumn": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CreatorGraphColumnType"
+          },
+          "unitType": {
+            "$ref": "#/components/schemas/CreatorGraphUnitType"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "type",
+          "unitType"
+        ]
+      },
+      "CreatorGraphColumnType": {
+        "type": "string",
+        "enum": [
+          "XIndex",
+          "YIndex",
+          "CardCompareValue"
+        ]
+      },
+      "CreatorGraphUnitType": {
+        "type": "string",
+        "enum": [
+          "Thousand",
+          "Date",
+          "CountryCode",
+          "Percent"
+        ]
+      },
+      "CreatorWorks": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/CreatorDataPlatform"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "graphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatorGraph"
+            }
+          },
+          "pagination": {
             "type": "object",
             "properties": {
-              "code": {
-                "type": "string"
+              "page": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true
               },
-              "message": {
-                "type": "string"
+              "pageSize": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "total": {
+                "type": "integer",
+                "nullable": true,
+                "minimum": 0
+              },
+              "hasMore": {
+                "type": "boolean"
               }
             },
             "required": [
-              "code",
-              "message"
+              "page",
+              "pageSize",
+              "total",
+              "hasMore"
             ]
           }
         },
         "required": [
-          "error"
+          "accountId",
+          "platform",
+          "fetchedAt",
+          "graphs",
+          "pagination"
         ]
       },
       "Task": {
@@ -209,7 +665,7 @@
             "type": "string",
             "enum": [
               "article",
-              "moment",
+              "image",
               "video",
               "audio"
             ]
@@ -233,6 +689,31 @@
           "scheduledAt": {
             "type": "string",
             "nullable": true
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "creativeDeclaration": {
+                "type": "string",
+                "nullable": true
+              },
+              "reprintSource": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 200
+              },
+              "platformOptions": {
+                "type": "object",
+                "properties": {
+                  "bilibili": {
+                    "$ref": "#/components/schemas/BilibiliPublishOptions"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -243,6 +724,21 @@
           "images",
           "createdAt"
         ]
+      },
+      "BilibiliPublishOptions": {
+        "type": "object",
+        "properties": {
+          "creativeDeclaration": {
+            "type": "string",
+            "nullable": true
+          },
+          "reprintSource": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
       },
       "TaskTarget": {
         "allOf": [
@@ -280,19 +776,6 @@
           }
         ]
       },
-      "TargetStatus": {
-        "type": "string",
-        "enum": [
-          "scheduled",
-          "pending",
-          "running",
-          "awaiting_user",
-          "submitted",
-          "verified",
-          "failed",
-          "unknown"
-        ]
-      },
       "TaskDetail": {
         "type": "object",
         "properties": {
@@ -318,7 +801,7 @@
             "type": "string",
             "enum": [
               "article",
-              "moment",
+              "image",
               "video",
               "audio"
             ]
@@ -370,6 +853,31 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "fields": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "creativeDeclaration": {
+                "type": "string",
+                "nullable": true
+              },
+              "reprintSource": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 200
+              },
+              "platformOptions": {
+                "type": "object",
+                "properties": {
+                  "bilibili": {
+                    "$ref": "#/components/schemas/BilibiliPublishOptions"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -404,6 +912,280 @@
           },
           "401": {
             "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/platforms/{platform}/capabilities": {
+      "get": {
+        "operationId": "platformCapabilitiesGet",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/PlatformId"
+            },
+            "required": true,
+            "name": "platform",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/targets/{id}/status": {
+      "get": {
+        "operationId": "publishTargetStatusGet",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/PlatformId"
+            },
+            "required": true,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishTargetStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
           }
         }
       }
@@ -450,6 +1232,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -480,7 +1272,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -544,6 +1366,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -574,7 +1406,331 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{id}/{platform}/audience": {
+      "get": {
+        "operationId": "creatorAudienceGet",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/CreatorDataPlatform"
+            },
+            "required": true,
+            "name": "platform",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorAudience"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{id}/{platform}/works": {
+      "get": {
+        "operationId": "creatorWorksList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/CreatorDataPlatform"
+            },
+            "required": true,
+            "name": "platform",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorWorks"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -644,6 +1800,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -674,7 +1840,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -735,6 +1931,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -765,7 +1971,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -829,6 +2065,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -859,7 +2105,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -943,6 +2219,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -973,7 +2259,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -1067,6 +2383,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -1097,7 +2423,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -1175,6 +2531,16 @@
               }
             }
           },
+          "403": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "OK",
             "content": {
@@ -1205,7 +2571,37 @@
               }
             }
           },
+          "429": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
           "503": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "504": {
             "description": "OK",
             "content": {
               "application/json": {

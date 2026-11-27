@@ -1,2 +1,21 @@
-#!/usr/bin/env bun
-import "../../src/cli.ts";
+#!/usr/bin/env node
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const name = process.platform === "win32" ? "mediax-cli.exe" : "mediax-cli";
+const home = process.env.MEDIAX_HOME?.trim() || join(homedir(), ".mediax");
+const installed = join(home, "agent", "bin", name);
+const local = fileURLToPath(new URL(`../../dist/${name}`, import.meta.url));
+const binary = [local, installed].find(existsSync);
+
+if (!binary) {
+  console.error("Install the native MediaX CLI with skills/install.sh or skills/install.ps1.");
+  process.exitCode = 1;
+} else {
+  const result = spawnSync(binary, process.argv.slice(2), { stdio: "inherit" });
+  if (result.error) console.error(result.error.message);
+  process.exitCode = result.status ?? 1;
+}

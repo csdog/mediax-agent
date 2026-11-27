@@ -71,7 +71,7 @@ curl -f --connect-timeout 10 --max-time 120 \
 bash install-mediax.sh --skills-dir '<skills-dir>'
 ```
 
-CLI 真文件装入 `$HOME/.mediax/agent/bin/mediax-cli`；默认在 `$HOME/.local/bin` 创建 `mediax-cli` / `mxc` 软链（`--bin-dir` 可改链接目录）。Skill 装入 `$HOME/.mediax/agent/skills/{mediax,mx}`，并软链到 `--skills-dir/{mediax,mx}` 与 `~/.agents/skills/{mediax,mx}`（Skill 短名仍为 `mx`）。仅同步 Skill 用 `--skill-only`。指定版本用 `--ref v0.4.0`。开发者从源码编译用 `--from-source`（此时才需要 Bun）。目录不在 PATH 中时按脚本提示处理，不自动改 shell 配置。
+CLI 真文件装入 `$HOME/.mediax/agent/bin/mediax-cli`；默认在 `$HOME/.local/bin` 创建 `mediax-cli` / `mxc` 软链（`--bin-dir` 可改链接目录）。Skill 装入 `$HOME/.mediax/agent/skills/{mediax,mx}`，并软链到 `--skills-dir/{mediax,mx}` 与 `~/.agents/skills/{mediax,mx}`（Skill 短名仍为 `mx`）。仅同步 Skill 用 `--skill-only`。指定版本用 `--ref v0.4.0`。开发者从源码编译用 `--from-source`（需要 Go 1.23 或更新版本）。目录不在 PATH 中时按脚本提示处理，不自动改 shell 配置。
 
 **Windows（PowerShell）**
 
@@ -114,3 +114,5 @@ Windows 若尚未刷新 PATH，可使用安装目录下的绝对路径，例如�
 ## 完成后
 
 停止。不要登录云服务、不要替用户发帖。业务操作交给正式 `mediax` Skill；当前阶段以 `doctor` / `skill` 为主。
+
+安装 CLI 时会创建 `~/.mediax/agent/cli.json` 并尝试从已启动的 Desktop 预取 MCP 工具列表。启动 Desktop 后，运行 `mediax-cli tools --refresh` 可以立即刷新缓存。

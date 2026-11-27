@@ -3,6 +3,100 @@
  *
  * @version 0.0.1
  */
+export enum PlatformId {
+  Douyin = "douyin",
+  Kuaishou = "kuaishou",
+  Channels = "channels",
+  Xiaohongshu = "xiaohongshu",
+  Bilibili = "bilibili",
+  Baijiahao = "baijiahao",
+  Toutiao = "toutiao",
+  Weibo = "weibo",
+  Zhihu = "zhihu",
+  Qq = "qq",
+  Sohu = "sohu",
+  Yidian = "yidian",
+  Dayu = "dayu",
+  Netease = "netease",
+  Iqiyi = "iqiyi",
+  Weishi = "weishi",
+  Wechat = "wechat",
+  Sohuvideo = "sohuvideo",
+  Pipixia = "pipixia",
+  Tencentvideo = "tencentvideo",
+  Duoduo = "duoduo",
+  Meipai = "meipai",
+  Acfun = "acfun",
+  Kuaichuan = "kuaichuan",
+  Xueqiu = "xueqiu",
+  Fengwang = "fengwang",
+  Dewu = "dewu",
+  Jd = "jd",
+  Douban = "douban",
+  Csdn = "csdn",
+  Jianshu = "jianshu",
+  Chejia = "chejia",
+  Xhsmerchant = "xhsmerchant",
+  Yiche = "yiche",
+  Dongche = "dongche",
+  Ximalaya = "ximalaya",
+  Xiaoyuzhou = "xiaoyuzhou",
+  Guanghe = "guanghe",
+  Xhsdm = "xhsdm",
+  Tiktok = "tiktok",
+  Youtube = "youtube",
+  Facebook = "facebook",
+  Instagram = "instagram",
+  Reddit = "reddit",
+  Threads = "threads",
+  Twitter = "twitter",
+  Linkedin = "linkedin",
+  Pinterest = "pinterest",
+  Alipay = "alipay",
+  Hupu = "hupu",
+  Zsxq = "zsxq",
+  Music163 = "music163",
+  Qqmusic = "qqmusic",
+  Qingting = "qingting",
+  Lizhi = "lizhi",
+  Googlebusiness = "googlebusiness",
+}
+
+export enum ContentKind {
+  Article = "article",
+  Image = "image",
+  Video = "video",
+  Audio = "audio",
+}
+
+export enum PublishOptionInputType {
+  Select = "select",
+  Text = "text",
+}
+
+export enum CreatorDataset {
+  Audience = "audience",
+  Works = "works",
+}
+
+export enum TargetStatus {
+  Scheduled = "scheduled",
+  Pending = "pending",
+  Running = "running",
+  AwaitingUser = "awaiting_user",
+  Submitted = "submitted",
+  Verified = "verified",
+  Failed = "failed",
+  Unknown = "unknown",
+}
+
+export enum PlatformVerificationState {
+  Verified = "verified",
+  InReview = "in_review",
+  Unconfirmed = "unconfirmed",
+  Unsupported = "unsupported",
+}
+
 export enum AccountPlatform {
   Douyin = "douyin",
   Kuaishou = "kuaishou",
@@ -74,27 +168,42 @@ export enum TargetKind {
   Page = "page",
 }
 
+export enum CreatorDataPlatform {
+  Bilibili = "bilibili",
+  Zhihu = "zhihu",
+  Kuaishou = "kuaishou",
+  Douyin = "douyin",
+}
+
+export enum CreatorGraphType {
+  CompareCard = "CompareCard",
+  Line = "Line",
+  Bar = "Bar",
+}
+
+export enum CreatorGraphColumnType {
+  XIndex = "XIndex",
+  YIndex = "YIndex",
+  CardCompareValue = "CardCompareValue",
+}
+
+export enum CreatorGraphUnitType {
+  Thousand = "Thousand",
+  Date = "Date",
+  CountryCode = "CountryCode",
+  Percent = "Percent",
+}
+
 export enum TaskContentKind {
   Article = "article",
-  Moment = "moment",
+  Image = "image",
   Video = "video",
   Audio = "audio",
 }
 
-export enum TargetStatus {
-  Scheduled = "scheduled",
-  Pending = "pending",
-  Running = "running",
-  AwaitingUser = "awaiting_user",
-  Submitted = "submitted",
-  Verified = "verified",
-  Failed = "failed",
-  Unknown = "unknown",
-}
-
 export enum PublishInputKind {
   Article = "article",
-  Moment = "moment",
+  Image = "image",
   Video = "video",
   Audio = "audio",
 }
@@ -110,6 +219,62 @@ export type HealthResponse = {
   version?: string | null;
 };
 
+export type PlatformCapabilities = {
+  platform: PlatformId;
+  login: {
+    refresh: boolean;
+  };
+  publish: PlatformPublishCapability[];
+  publishStatus: ContentKind[];
+  creatorData: CreatorDataset[];
+};
+
+export type PlatformPublishCapability = {
+  kind: ContentKind;
+  options: PublishOption[];
+};
+
+export type PublishOption = {
+  key: string;
+  label: string;
+  input: {
+    type: PublishOptionInputType;
+    choices?: {
+      value: string;
+      label: string;
+    }[];
+    /**
+     * @minimum 0
+     * @exclusiveMinimum true
+     */
+    maxLength?: number;
+  };
+  requiredWhen?: {
+    key: string;
+    equals: string;
+  };
+};
+
+export type ControlError = {
+  error: {
+    code: string;
+    message: string;
+  };
+};
+
+export type PublishTargetStatus = {
+  targetId: string;
+  platform: PlatformId;
+  localStatus: TargetStatus;
+  platformVerification: PlatformVerification;
+  managementUrl: string | null;
+};
+
+export type PlatformVerification = {
+  state: PlatformVerificationState;
+  url?: string;
+};
+
 export type Account = {
   id: string;
   name: string;
@@ -118,7 +283,7 @@ export type Account = {
   targets: PublishTarget[];
   message?: string;
   avatar?: string;
-  supportedKinds: ("article" | "moment" | "video" | "audio")[];
+  supportedKinds: ("article" | "image" | "video" | "audio")[];
 };
 
 export type PublishTarget = {
@@ -134,10 +299,56 @@ export type PublishTarget = {
   kind: TargetKind;
 };
 
-export type ControlError = {
-  error: {
-    code: string;
-    message: string;
+export type CreatorAudience = {
+  accountId: string;
+  platform: CreatorDataPlatform;
+  /**
+   * @format date-time
+   */
+  fetchedAt: string;
+  graphs: CreatorGraph[];
+};
+
+export type CreatorGraph = {
+  name: string;
+  type: CreatorGraphType;
+  headers: CreatorGraphColumn[];
+  datas: {
+    [key: string]: (string | null) | number;
+  }[];
+};
+
+export type CreatorGraphColumn = {
+  key: string;
+  name: string;
+  type: CreatorGraphColumnType;
+  unitType: CreatorGraphUnitType;
+};
+
+export type CreatorWorks = {
+  accountId: string;
+  platform: CreatorDataPlatform;
+  /**
+   * @format date-time
+   */
+  fetchedAt: string;
+  graphs: CreatorGraph[];
+  pagination: {
+    /**
+     * @minimum 0
+     * @exclusiveMinimum true
+     */
+    page: number;
+    /**
+     * @minimum 0
+     * @exclusiveMinimum true
+     */
+    pageSize: number;
+    /**
+     * @minimum 0
+     */
+    total: number | null;
+    hasMore: boolean;
   };
 };
 
@@ -149,6 +360,24 @@ export type Task = {
   images: string[];
   createdAt: string;
   scheduledAt?: string | null;
+  fields?: {
+    creativeDeclaration?: string | null;
+    /**
+     * @maxLength 200
+     */
+    reprintSource?: string | null;
+    platformOptions?: {
+      bilibili?: BilibiliPublishOptions;
+    };
+  } | null;
+};
+
+export type BilibiliPublishOptions = {
+  creativeDeclaration?: string | null;
+  /**
+   * @maxLength 200
+   */
+  reprintSource?: string | null;
 };
 
 export type TaskTarget = PublishTarget & {
@@ -195,4 +424,14 @@ export type PublishInput = {
    * @format date-time
    */
   scheduledAt?: string | null;
+  fields?: {
+    creativeDeclaration?: string | null;
+    /**
+     * @maxLength 200
+     */
+    reprintSource?: string | null;
+    platformOptions?: {
+      bilibili?: BilibiliPublishOptions;
+    };
+  } | null;
 };

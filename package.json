@@ -2,7 +2,7 @@
   "name": "mediax-agent",
   "version": "0.4.0",
   "private": false,
-  "description": "MediaX Agent CLI (Skill / MCP later): talk to local MediaX desktop",
+  "description": "MediaX embedded MCP library, thin Skill and optional CLI",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -12,23 +12,49 @@
     "mediax-cli": "./skills/bin/mediax-cli",
     "mxc": "./skills/bin/mxc"
   },
+  "files": [
+    "dist/mcp",
+    "dist/types",
+    "src",
+    "skills",
+    "LICENSE",
+    "docs"
+  ],
   "type": "module",
+  "exports": {
+    "./mcp": {
+      "types": "./dist/types/mcp/index.d.ts",
+      "import": "./dist/mcp/index.js",
+      "require": "./dist/mcp/index.cjs"
+    },
+    "./backend": {
+      "types": "./dist/types/lib/backend.d.ts"
+    }
+  },
   "scripts": {
-    "mediax-cli": "bun run src/cli.ts",
-    "mxc": "bun run src/cli.ts",
-    "doctor": "bun run src/cli.ts doctor",
+    "mediax-cli": "bash scripts/run-cli.sh",
+    "mxc": "bash scripts/run-cli.sh",
+    "doctor": "bash scripts/run-cli.sh doctor",
     "generate:api": "node ./node_modules/@openapi-codegen/cli/lib/cli.js gen desktop",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "build": "bun build ./src/cli.ts --compile --outfile dist/mediax-cli && cp dist/mediax-cli dist/mxc && rm -rf dist/skills && cp -R skills dist/skills"
+    "build": "bash scripts/build-cli.sh",
+    "build:mcp": "bun build ./src/mcp/index.ts --target=node --format=esm --packages=external --outfile dist/mcp/index.js && bun build ./src/mcp/index.ts --target=node --format=cjs --packages=external --outfile dist/mcp/index.cjs && tsc -p tsconfig.mcp.json",
+    "prepack": "bun run build:mcp",
+    "prepare": "bun node_modules/husky/bin.js",
+    "format:go": "gofmt -w cli",
+    "test:go": "go -C cli test ./..."
   },
   "dependencies": {
-    "citty": "^0.2.2"
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@openapi-codegen/cli": "^3.1.0",
     "@openapi-codegen/typescript": "^11.1.0",
     "@types/bun": "^1.4.3",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "husky": "^9.1.7"
   }
 }

@@ -1,8 +1,8 @@
-import { generateFetchers, generateSchemaTypes } from "@openapi-codegen/typescript";
+import { generateSchemaTypes } from "@openapi-codegen/typescript";
 import { defineConfig } from "@openapi-codegen/cli";
 
 /**
- * Generate typed client from MediaX desktop OpenAPI.
+ * Generate MCP schema types from MediaX desktop OpenAPI.
  *
  * Default: checked-in desktop contract snapshot `openapi/control.openapi.json`.
  * Live desktop (Hono typically serves JSON at `/doc`):
@@ -19,13 +19,9 @@ export default defineConfig({
     to: async (context) => {
       normalizeOpenApiForCodegen(context.openAPIDocument);
       const filenamePrefix = "desktop";
-      const { schemasFiles } = await generateSchemaTypes(context, {
+      await generateSchemaTypes(context, {
         filenamePrefix,
         useEnums: true,
-      });
-      await generateFetchers(context, {
-        filenamePrefix,
-        schemasFiles,
       });
     },
   },

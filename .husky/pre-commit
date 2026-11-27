@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+git diff --cached --quiet --diff-filter=ACMR -- 'cli/*.go' && exit 0
+if command -v mise >/dev/null 2>&1 && MISE_ENABLE_TOOLS=go mise which go >/dev/null 2>&1; then
+  export MISE_ENABLE_TOOLS=go
+  exec mise exec -- sh scripts/check-staged-go.sh
+fi
+exec sh scripts/check-staged-go.sh

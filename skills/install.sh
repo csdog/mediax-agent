@@ -31,7 +31,7 @@ Usage: install.sh --skills-dir DIR [--bin-dir DIR] [--skill-only] [--from-source
   --skills-dir DIR   Agent skills parent directory (symlinks DIR/mediax + DIR/mx)
   --bin-dir DIR      PATH link directory for mediax-cli / mxc (default: ~/.local/bin); real binary in ~/.mediax/agent/bin
   --skill-only       Sync Skill only; do not install the CLI
-  --from-source      Build CLI with Bun from source (developers / fallback)
+  --from-source      Build CLI with Go from source (developers / fallback)
   --ref TAG          Release tag (default: latest). Example: v0.0.10
 EOF
 }
@@ -233,14 +233,17 @@ install_cli_binary() {
 
 install_cli_from_source() {
   local source_root=$1
-  require_tools bun
-  (
-    cd "$source_root"
-    bun install --frozen-lockfile 2>/dev/null || bun install
-    bun run build
-  )
+  if [ -f "$source_root/cli/go.mod" ]; then
+    require_tools go
+    CGO_ENABLED=0 go -C "$source_root/cli" build -trimpath -ldflags='-s -w' -o "$TEMP_DIR/mediax-cli" .
+  else
+    # Older tags still contain the original Bun-based CLI.
+    require_tools bun
+    (cd "$source_root" && bun install && bun run build)
+    cp "$source_root/dist/mediax-cli" "$TEMP_DIR/mediax-cli"
+  fi
   mkdir -p "$MEDIAX_HOME/bin"
-  install -m 755 "$source_root/dist/mediax-cli" "$MEDIAX_HOME/bin/mediax-cli"
+  install -m 755 "$TEMP_DIR/mediax-cli" "$MEDIAX_HOME/bin/mediax-cli"
   ln -sfn mediax-cli "$MEDIAX_HOME/bin/mxc"
   rm -f "$MEDIAX_HOME/bin/mediax" "$MEDIAX_HOME/bin/mx"
   ensure_path_links
@@ -302,12 +305,17 @@ main() {
     if [ "$SKILL_ONLY" = false ]; then
       printf 'Downloading %s …\n' "$ASSET"
       curl -fL --connect-timeout 10 --max-time 180 "$(asset_url "$ASSET")" -o "$TEMP_DIR/$ASSET" ||
-        fail "Missing Release asset $ASSET. Publish a v* tag (CI builds binaries), or use --from-source (requires Bun)."
+        fail "Missing Release asset $ASSET. Publish a v* tag (CI builds binaries), or use --from-source (requires Go)."
       install_cli_binary "$TEMP_DIR/$ASSET"
       if [ -x "$MEDIAX_HOME/bin/mediax-cli" ]; then
         "$MEDIAX_HOME/bin/mediax-cli" --version 2>/dev/null || true
       fi
     fi
+  fi
+
+  if [ "$SKILL_ONLY" = false ]; then
+    # Desktop may not be running yet, and older release binaries have no cache command.
+    MEDIAX_HOME="$MEDIAX_ROOT" "$MEDIAX_HOME/bin/mediax-cli" --prime-mcp-tools >/dev/null 2>&1 || true
   fi
 
   prune_backups

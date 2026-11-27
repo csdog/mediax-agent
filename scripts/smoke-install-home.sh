@@ -31,11 +31,15 @@ CONTROL_HASH=$(cksum <"$AGENT_HOME/control.json")
 MEDIAX_INSTALL_SOURCE="$ROOT" bash "$ROOT/skills/install.sh" --skills-dir "$HOME/.cursor/skills" --from-source --ref main
 
 test -x "$AGENT_HOME/bin/mediax-cli"
+test -f "$AGENT_HOME/cli.json"
+grep -q '"toolRefreshInterval": "5m"' "$AGENT_HOME/cli.json"
 test -f "$AGENT_HOME/skills/mediax/SKILL.md"
 test -f "$AGENT_HOME/skills/mx/SKILL.md"
 test -L "$HOME/.local/bin/mediax-cli"
 test "$(realpath "$HOME/.local/bin/mediax-cli")" = "$(realpath "$AGENT_HOME/bin/mediax-cli")"
 test -L "$HOME/.local/bin/mxc"
+test "$("$HOME/.local/bin/mxc" --version)" = "$(cat "$ROOT/cli/version.txt")"
+MEDIAX_NO_UPDATE_CHECK=1 "$HOME/.local/bin/mediax-cli" doctor --help | grep -q 'MCP'
 test ! -e "$HOME/.local/bin/mediax"
 test ! -e "$HOME/.local/bin/mx"
 test -L "$HOME/.cursor/skills/mediax"

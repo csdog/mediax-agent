@@ -12,32 +12,34 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: go
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: jdx/mise-action@v5
         with:
-          bun-version: latest
+          cache: false
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Test the CLI
+        run: |
+          mise run format:go:check
+          mise run test:go
 
       - name: Cross-compile CLI binaries
         run: |
           set -eu
-          bun --version
           mkdir -p dist/release
           build_one() {
-            local target=$1
-            local out=$2
-            bun build ./src/cli.ts --compile --target="$target" --outfile "dist/release/$out"
+            GOOS="$1" GOARCH="$2" CGO_ENABLED=0 mise exec -- go -C cli build \
+              -trimpath -ldflags='-s -w' -o "$PWD/dist/release/$3" .
           }
-          build_one bun-darwin-arm64 mediax-darwin-arm64
-          build_one bun-darwin-x64 mediax-darwin-x64
-          build_one bun-linux-x64 mediax-linux-x64
-          build_one bun-linux-arm64 mediax-linux-arm64
-          build_one bun-windows-x64 mediax-windows-x64.exe
-          build_one bun-windows-arm64 mediax-windows-arm64.exe
+          build_one darwin arm64 mediax-darwin-arm64
+          build_one darwin amd64 mediax-darwin-x64
+          build_one linux amd64 mediax-linux-x64
+          build_one linux arm64 mediax-linux-arm64
+          build_one windows amd64 mediax-windows-x64.exe
+          build_one windows arm64 mediax-windows-arm64.exe
           (
             cd dist/release
             for f in mediax-darwin-arm64 mediax-darwin-x64 mediax-linux-x64 mediax-linux-arm64; do
